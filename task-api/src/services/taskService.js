@@ -8,9 +8,19 @@ const findById = (id) => tasks.find((t) => t.id === id);
 
 const getByStatus = (status) => tasks.filter((t) => t.status.includes(status));
 
+// Fix: previously used `page * limit` which skipped the first page entirely.
+// Pages are 1-indexed, so offset must be (page - 1) * limit.
 const getPaginated = (page, limit) => {
-  const offset = page * limit;
+  const offset = (page - 1) * limit;
   return tasks.slice(offset, offset + limit);
+};
+
+// New: assigns a task to a named assignee. Returns null if not found.
+const assignTask = (id, assignee) => {
+  const index = tasks.findIndex((t) => t.id === id);
+  if (index === -1) return null;
+  tasks[index] = { ...tasks[index], assignee };
+  return tasks[index];
 };
 
 const getStats = () => {
@@ -90,5 +100,6 @@ module.exports = {
   update,
   remove,
   completeTask,
+  assignTask,
   _reset,
 };

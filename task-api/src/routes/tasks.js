@@ -69,4 +69,25 @@ router.patch('/:id/complete', (req, res) => {
   res.json(task);
 });
 
+// New feature: assign a task to a named user.
+// Validates the assignee is a non-empty string; returns 404 if the task
+// does not exist. Reassignment is allowed (callers can overwrite an
+// existing assignee) — we only reject empty / invalid input.
+router.patch('/:id/assign', (req, res) => {
+  const { assignee } = req.body || {};
+
+  if (typeof assignee !== 'string' || assignee.trim() === '') {
+    return res
+      .status(400)
+      .json({ error: 'assignee is required and must be a non-empty string' });
+  }
+
+  const task = taskService.assignTask(req.params.id, assignee.trim());
+  if (!task) {
+    return res.status(404).json({ error: 'Task not found' });
+  }
+
+  res.json(task);
+});
+
 module.exports = router;
